@@ -1,8 +1,9 @@
-# NEXUS — Universal AI Automation Environment
+# ProxyBench
 
+> *Codename / internal package: **NEXUS** (`nexus_api`)*  
 > **AI decides what needs to be done; deterministic software components execute and verify it.**
 
-NEXUS is a local-first, desktop-first automation environment built with **React + TypeScript + Vite + Tauri 2** (`apps/desktop`) and **Python + FastAPI + SQLAlchemy + SQLite (WAL)** (`services/api`).
+ProxyBench is a safe, local-first desktop automation workbench built with **React + TypeScript + Vite + Tauri 2** (`apps/desktop`) and **Python + FastAPI + SQLAlchemy + SQLite (WAL)** (`services/api`).
 
 ## Capabilities Implemented
 

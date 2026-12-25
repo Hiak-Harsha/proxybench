@@ -140,8 +140,12 @@ export function App() {
               </div>
 
               <h1 className="font-serif text-[clamp(2.4rem,4.6vw,3.45rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-ink">
-                NEXUS
+                ProxyBench
               </h1>
+
+              <p className="text-[12px] font-mono text-ink-muted -mt-2">
+                codename: nexus · local-first workbench
+              </p>
 
               <p className="text-[17px] font-medium text-ink-muted max-w-[54ch] leading-[1.48]">
                 AI decides what needs to be done; deterministic workers execute, recover, and verify every result.
@@ -499,7 +503,7 @@ export function App() {
 
         <footer className="border-t border-line pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
           <div>
-            <strong className="text-ink">NEXUS</strong> · Local-First Universal Automation Environment
+            <strong className="text-ink">ProxyBench</strong> (nexus) · Local-First Universal Automation Workbench
           </div>
           <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
             <span>Ollama: {health?.ollama.available ? "Ready" : "Off"}</span>
