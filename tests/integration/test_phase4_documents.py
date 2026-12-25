@@ -100,3 +100,33 @@ def test_extract_pdf_tables_to_csv_and_xlsx(tmp_path: Path) -> None:
     flat = " ".join(str(v) for row in values for v in row if v is not None)
     assert "Engineering" in flat
     assert "115000" in flat
+
+
+def test_scanned_pdf_ocr_extracts_text_when_tesseract_available(tmp_path: Path) -> None:
+    import pytest
+    from nexus_api.documents.processor import _ocr_available, extract_pdf
+
+    if not _ocr_available():
+        pytest.skip("Tesseract OCR not installed in this environment")
+
+    # Render text onto a raster image and embed it in an image-only PDF (no text layer)
+    src = pymupdf.open()
+    src_page = src.new_page(width=500, height=200)
+    src_page.insert_text((36, 100), "PROXYBENCH OCR VERIFICATION 2026", fontsize=18)
+    png_bytes = src_page.get_pixmap(dpi=200).tobytes("png")
+    src.close()
+
+    scanned_pdf = tmp_path / "scanned.pdf"
+    dst = pymupdf.open()
+    dst_page = dst.new_page(width=500, height=200)
+    dst_page.insert_image(dst_page.rect, stream=png_bytes)
+    dst.save(str(scanned_pdf))
+    dst.close()
+
+    extraction = extract_pdf(scanned_pdf, extract_tables=False)
+    assert extraction.ocr_engine_available is True
+    assert extraction.status == "ok"
+    assert extraction.needs_ocr is False
+    assert extraction.pages[0]["used_ocr"] is True
+    assert "PROXYBENCH" in extraction.full_text_excerpt.upper()
+    assert "2026" in extraction.full_text_excerpt

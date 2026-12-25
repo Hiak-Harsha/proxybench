@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NEXUS",
+  "productName": "ProxyBench",
   "version": "0.1.0",
   "identifier": "io.nexus.automation",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "NEXUS — Universal Automation Environment",
+        "title": "ProxyBench — Universal Automation Environment",
         "width": 1360,
         "height": 860,
         "minWidth": 960,
