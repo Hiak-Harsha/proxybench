@@ -36,7 +36,7 @@ class OllamaProvider:
                 "error": str(exc),
             }
 
-    def generate_json(self, prompt: str, model: str | None = None, timeout: float = 12.0) -> str | None:
+    def generate_json(self, prompt: str, model: str | None = None, timeout: float = 60.0) -> str | None:
         target_model = model or self.default_model
         payload = {
             "model": target_model,

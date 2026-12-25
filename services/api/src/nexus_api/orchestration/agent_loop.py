@@ -144,6 +144,7 @@ class AutonomousAgentLoop:
             )
 
         observations: list[dict[str, Any]] = []
+        completed_calls: set[str] = set()
         completed_steps = 0
         failed_steps = 0
         highlights: list[str] = []
@@ -185,6 +186,17 @@ class AutonomousAgentLoop:
 
             action = str(decision.get("action", "")).lower()
             if action == "done":
+                if completed_steps == 0 and step_idx < capped_steps - 1:
+                    observations.append(
+                        {
+                            "step": step_idx,
+                            "error": (
+                                "Cannot return 'done' before executing and verifying at least one real capability. "
+                                "Return {\"action\":\"call\",\"capability_id\":...,\"params\":...} now."
+                            ),
+                        }
+                    )
+                    continue
                 summary = str(decision.get("summary") or "Goal completed.")
                 highlights.append(summary)
                 with self.db.session() as session:
@@ -208,6 +220,17 @@ class AutonomousAgentLoop:
                 approved_roots,
                 auto_approve_l2=auto_approve_l2,
             )
+
+            # Deterministic loop breaker: never repeat an identical already-verified call
+            if policy_decision.params_hash in completed_calls:
+                with self.db.session() as session:
+                    self._emit(
+                        session,
+                        task_id,
+                        "autonomous_dedup_stop",
+                        f"Stopped duplicate call to '{cap_id}' — already verified in this run.",
+                    )
+                break
 
             step_id = str(uuid.uuid4())
             with self.db.session() as session:
@@ -371,6 +394,7 @@ class AutonomousAgentLoop:
             )
             if verification.passed:
                 completed_steps += 1
+                completed_calls.add(policy_decision.params_hash)
                 if result.summary:
                     highlights.append(result.summary)
             else:
