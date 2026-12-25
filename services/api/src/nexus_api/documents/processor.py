@@ -33,8 +33,16 @@ class DocumentExtraction:
     error: str | None = None
 
 
+def _resolve_tesseract_cmd() -> str | None:
+    found = shutil.which("tesseract")
+    if found:
+        return found
+    default_win = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+    return str(default_win) if default_win.exists() else None
+
+
 def _ocr_available() -> bool:
-    if shutil.which("tesseract") is None:
+    if _resolve_tesseract_cmd() is None:
         return False
     try:
         import importlib.util
@@ -52,6 +60,9 @@ def _run_ocr_on_page(page: Any) -> str:
         import pytesseract
         from PIL import Image
 
+        cmd = _resolve_tesseract_cmd()
+        if cmd:
+            pytesseract.pytesseract.tesseract_cmd = cmd
         pix = page.get_pixmap(dpi=200)
         img = Image.open(io.BytesIO(pix.tobytes("png")))
         return (pytesseract.image_to_string(img) or "").strip()
