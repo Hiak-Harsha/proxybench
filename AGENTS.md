@@ -9,6 +9,7 @@ NEXUS is a local-first, desktop-first **Universal AI Automation Environment** bu
 - Never allow an LLM to bypass the policy engine or execute arbitrary shell commands.
 - Every significant operation must produce verifiable evidence before being marked `COMPLETED`.
 - Persist task and step state before and after side effects so interrupted tasks can resume safely without repeating completed operations.
+- **Non-intrusive background execution:** Prefer headless/API/background adapters (HTTP APIs, Playwright headless, UIA `InvokePattern` / Win32 background messages) over `set_focus()` / `click_input()` / popups so automation never interrupts the user's foreground work.
 
 ## Required Rules
 

@@ -16,6 +16,7 @@ from nexus_api.automation.browser.capabilities import (
 )
 from nexus_api.automation.desktop.capabilities import (
     DesktopInspectWindowCapability,
+    DesktopInvokeControlCapability,
     DesktopListWindowsCapability,
 )
 from nexus_api.automation.files.capabilities import (
@@ -62,6 +63,7 @@ def build_registry() -> CapabilityRegistry:
     # Desktop Windows UIA (Phase 9)
     registry.register(DesktopListWindowsCapability())
     registry.register(DesktopInspectWindowCapability())
+    registry.register(DesktopInvokeControlCapability())
     return registry
 
 
