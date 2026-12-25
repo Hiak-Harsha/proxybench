@@ -62,7 +62,7 @@ flowchart TB
 
 ---
 
-## Implemented Capabilities (13 Registered Workers)
+## Implemented Capabilities (20 Registered Workers)
 
 | Domain | Capability ID | Risk | Description |
 |---|---|---|---|
@@ -79,6 +79,20 @@ flowchart TB
 | **Desktop** | `desktop.list_windows` | `L0` | Enumerate visible & UWP `ApplicationFrameWindow` windows via Windows UIA |
 | **Desktop** | `desktop.inspect_window` | `L0` | Read-only accessible child control inspection via Windows UIA |
 | **Desktop** | `desktop.invoke_control` | `L2` | Non-intrusive background control trigger via UIA `InvokePattern` (no focus stolen) |
+| **Desktop** | `desktop.confirm_save_dialog` | `L2` | Instant background Win32 `BM_CLICK` confirmation for `#32770` `Save As` dialogs |
+| **Universal** | `files.read_text` | `L0` | Read text, code, JSON, CSV, or logs inside approved roots |
+| **Universal** | `files.write_text` | `L2` | Create/overwrite files with content verification inside approved roots |
+| **Universal** | `http.request` | `L0` | Call authorized `http://`/`https://` REST APIs (integration-first) |
+| **Universal** | `system.run_command` | `L2` | Controlled `argv` execution (`shell=False`), timeout & destructive-command blocklist |
+| **Universal** | `browser.run_steps` | `L2` | Multi-step headless Playwright sequences (`goto`, `click`, `fill`, `extract_text`, `screenshot`) |
+| **Connectors** | `github.repo_info` | `L0` | GitHub REST API connector (`GET /api/v1/connectors`, optional DPAPI token) |
+
+## Verification & Benchmark Evidence
+
+- **20-Task Automation Benchmark** ([`docs/BENCHMARK_RESULTS.md`](docs/BENCHMARK_RESULTS.md)): **20/20 (100.0%)**, avg latency **597.9 ms**
+- **Automated Tests (`.\scripts\test.ps1`):** `ruff` clean · **26/26 `pytest` passed** · `tsc --noEmit` 0 errors · `vite build` clean
+- **Alembic Migrations:** `alembic upgrade head` verified on fresh SQLite (`cf2bdb52fffc_initial_schema.py`)
+- **Tauri 2 Native Host (`cargo check` with MSVC `link.exe`):** Compiled cleanly (`Finished dev profile in 2.25s`, 0 errors)
 
 ---
 

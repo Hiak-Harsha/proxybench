@@ -195,6 +195,12 @@ def list_capabilities(request: Request) -> dict[str, Any]:
     return {"capabilities": [s.model_dump() for s in specs]}
 
 
+@router.get("/connectors")
+def list_connectors(request: Request) -> dict[str, Any]:
+    connectors = getattr(request.app.state, "connectors", [])
+    return {"connectors": [c.status().model_dump() for c in connectors]}
+
+
 @router.get("/ai/providers")
 async def ai_providers(request: Request) -> dict[str, Any]:
     eff = _get_effective_settings(request)
@@ -662,13 +668,70 @@ def update_workflow(workflow_id: str, payload: UpdateWorkflowRequest, request: R
         wf = session.get(Workflow, workflow_id)
         if wf is None:
             raise HTTPException(status_code=404, detail="Workflow not found")
+        changed = False
         if payload.name is not None:
             wf.name = payload.name.strip()
+            changed = True
         if payload.description is not None:
             wf.description = payload.description.strip()
+            changed = True
         if payload.enabled is not None:
             wf.enabled = payload.enabled
-        return {"id": wf.id, "name": wf.name, "description": wf.description, "enabled": wf.enabled}
+        if changed:
+            wf.version += 1
+        return {
+            "id": wf.id,
+            "name": wf.name,
+            "description": wf.description,
+            "enabled": wf.enabled,
+            "version": wf.version,
+        }
+
+
+@router.post("/workflows/{workflow_id}/clone")
+def clone_workflow(workflow_id: str, request: Request) -> dict[str, Any]:
+    with request.app.state.db.session() as session:
+        src = session.get(Workflow, workflow_id)
+        if src is None:
+            raise HTTPException(status_code=404, detail="Workflow not found")
+        clone = Workflow(
+            name=f"{src.name} (Copy)",
+            description=src.description,
+            category=src.category,
+            enabled=src.enabled,
+            version=1,
+            instruction_template=src.instruction_template,
+            parameters_json=list(src.parameters_json or []),
+            steps_json=list(src.steps_json or []),
+        )
+        session.add(clone)
+        session.flush()
+        return {
+            "id": clone.id,
+            "name": clone.name,
+            "description": clone.description,
+            "category": clone.category,
+            "enabled": clone.enabled,
+            "version": clone.version,
+        }
+
+
+@router.get("/workflows/{workflow_id}/export")
+def export_workflow(workflow_id: str, request: Request) -> dict[str, Any]:
+    with request.app.state.db.session() as session:
+        wf = session.get(Workflow, workflow_id)
+        if wf is None:
+            raise HTTPException(status_code=404, detail="Workflow not found")
+        return {
+            "schema_version": "1.0",
+            "name": wf.name,
+            "description": wf.description,
+            "category": wf.category,
+            "version": wf.version,
+            "instruction_template": wf.instruction_template,
+            "parameters": wf.parameters_json or [],
+            "steps": wf.steps_json or [],
+        }
 
 
 @router.delete("/workflows/{workflow_id}")

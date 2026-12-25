@@ -22,6 +22,11 @@
   - `pytest -c services/api/pyproject.toml -v`: **20 passed**, 2 warnings in 37.02s
   - `npm run typecheck:desktop` (`tsc --noEmit`): 0 errors
   - `npm run build:desktop` (`vite build`): Built in 6.82s (`dist/assets/index-CasESQrA.js` 203.52 kB, `dist/assets/index-DK-brYtC.css` 18.05 kB)
+- [x] Alembic Migrations: `services/api/alembic/versions/cf2bdb52fffc_initial_schema.py` generated & `alembic upgrade head` verified cleanly on fresh SQLite.
+- [x] External Connectors & Workflow Versioning: `GitHubConnector` + `github.repo_info` (`GET /api/v1/connectors`, **20** registered capabilities), workflow `clone`, `export`, and auto version bump on `PATCH`.
+- [x] 20-Task Benchmark (`docs/BENCHMARK_RESULTS.md`): **20/20 (100.0%)**, avg latency **597.9 ms**.
+- [x] Tauri 2 Rust Host (`cargo check` with MSVC `link.exe`): Fixed borrow in `src/backend.rs`; compiled cleanly in **2.25s** (0 errors).
+- [x] Full Verification (`.\scripts\test.ps1`): `ruff` clean, **26/26 `pytest` passed**, `tsc --noEmit` 0 errors, `vite build` clean.
 - [x] Live Servers Running: FastAPI (`http://127.0.0.1:8765`) + Vite Desktop UI (`http://localhost:1420`).
 
 ## Fixes Verified During Validation

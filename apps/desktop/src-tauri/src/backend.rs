@@ -15,7 +15,7 @@ impl BackendProcess {
         let python = candidates.into_iter().find(|p| p.exists())?;
         let api_dir = python.parent()?.parent()?.parent()?;
 
-        Command::new(python)
+        Command::new(&python)
             .args([
                 "-m",
                 "uvicorn",

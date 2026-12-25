@@ -42,6 +42,7 @@ from nexus_api.documents.capabilities import (
     ExtractTablesCapability,
 )
 from nexus_api.execution.coordinator import ExecutionCoordinator
+from nexus_api.integrations.github import GitHubConnector, GitHubRepoInfoCapability
 from nexus_api.intelligence.gateway import ModelGateway
 from nexus_api.intelligence.providers.ollama import OllamaProvider
 from nexus_api.orchestration.agent_loop import AutonomousAgentLoop
@@ -54,7 +55,7 @@ from nexus_api.security.credentials import CredentialVault
 logger = get_logger("main")
 
 
-def build_registry() -> CapabilityRegistry:
+def build_registry(vault: CredentialVault | None = None) -> CapabilityRegistry:
     registry = CapabilityRegistry()
     # Files
     registry.register(DiscoverFilesCapability())
@@ -74,12 +75,14 @@ def build_registry() -> CapabilityRegistry:
     registry.register(DesktopInspectWindowCapability())
     registry.register(DesktopInvokeControlCapability())
     registry.register(DesktopConfirmSaveDialogCapability())
-    # Universal Primitives (work for ANY task, website, API, file, or command)
+    # Universal Primitives
     registry.register(ReadTextFileCapability())
     registry.register(WriteTextFileCapability())
     registry.register(HttpRequestCapability())
     registry.register(RunCommandCapability())
     registry.register(BrowserRunStepsCapability())
+    # External Connectors (Phase 10+)
+    registry.register(GitHubRepoInfoCapability(vault=vault))
     return registry
 
 
@@ -90,8 +93,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     db = Database(cfg.database_url)
     db.init_schema()
 
-    registry = build_registry()
     vault = CredentialVault(cfg.data_dir / "credentials.vault.json")
+    registry = build_registry(vault=vault)
+    connectors = [GitHubConnector(vault=vault)]
     ollama = OllamaProvider(base_url=cfg.ollama_base_url, default_model=cfg.ollama_model)
     gateway = ModelGateway(db=db, ollama=ollama, vault=vault)
     planner = TaskPlanner(registry=registry, ollama=ollama)
@@ -129,6 +133,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = cfg
     app.state.db = db
     app.state.registry = registry
+    app.state.connectors = connectors
     app.state.vault = vault
     app.state.ollama = ollama
     app.state.gateway = gateway
