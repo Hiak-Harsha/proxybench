@@ -29,9 +29,8 @@
 - [x] Full Verification (`.\scripts\test.ps1`): `ruff` clean, **30/30 `pytest` passed** (0 `fitz` deprecation warnings), `tsc --noEmit` 0 errors, `vite build` clean (`dist/assets/index-CUUUO2Xd.js` 214.41 kB).
 - [x] Desktop UI Wiring: Wired **External Connectors**, **AI Gateway Usage Telemetry**, **DPAPI Credential Vault** (write-only store/delete), **Audit Trail JSON Export**, and **Workflow Clone / Export / Version / `{{param}}` Run** into `apps/desktop/`.
 - [x] Optional MCP Adapter & OCR Hook: Added `services/api/src/nexus_api/integrations/mcp.py` (`MCPToolAdapter` w/ L5 rejection & untrusted output sanitization) and optional `pytesseract` OCR fallback in `documents/processor.py`.
-- [x] Tauri 2 Release Executable: `cargo build --release` succeeded in 3m 07s (0 errors) producing `apps/desktop/src-tauri/target/release/nexus-desktop.exe`.
-- [x] 20-Task Benchmark (`docs/BENCHMARK_RESULTS.md`): **20/20 (100.0%)**.
-- [x] Live FastAPI Backend (`http://127.0.0.1:8765`): Restarted on latest codebase with all **20** capabilities and `/api/v1/connectors`.
+- [x] Tauri 2 Release + Native Tray/Hotkey + Installers: Added `tray-icon` (Show/Quit, close-to-tray) and `tauri-plugin-global-shortcut` (`Ctrl+Shift+Space` w/ conflict handling); installed `@tauri-apps/cli@^2`; `tauri build` produced `NEXUS_0.1.0_x64_en-US.msi` (2.96 MiB) and `NEXUS_0.1.0_x64-setup.exe` (1.94 MiB).
+- [x] Live Servers Running: FastAPI (`http://127.0.0.1:8765`, `health=ok`, **20** capabilities, `1` connector) + Vite Desktop UI (`http://localhost:1420`, HTTP `200`).
 
 ## Fixes Verified During Validation
 

@@ -14,4 +14,4 @@
 | Phase 9 | Windows desktop automation (UI Automation + pywinauto + background Win32 `Save As` confirmation) | Complete (tested) |
 | Phase 10 | External connectors (`github.repo_info`), optional MCP tool adapter (`integrations/mcp.py`), APScheduler + UI | Complete (tested) |
 | Phase 11 | Optional isolated cloud extensions & multi-machine workers | Planned |
-| Phase 12 | Windows Tauri native release binary (`cargo build --release`) | Verified (`nexus-desktop.exe`); NSIS/MSI installer pending `@tauri-apps/cli` |
+| Phase 12 | Windows Tauri native app, system tray, `Ctrl+Shift+Space` hotkey, & NSIS/MSI installers | Complete (`NEXUS_0.1.0_x64_en-US.msi` + `NEXUS_0.1.0_x64-setup.exe`) |
