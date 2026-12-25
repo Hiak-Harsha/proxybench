@@ -10,9 +10,11 @@ import { SettingsView } from "../features/settings/SettingsView";
 import { WorkflowsView } from "../features/workflows/WorkflowsView";
 import { api } from "../services/api";
 import type {
+  AIUsageRecord,
   ApprovalRequest,
   AppView,
   CapabilitySpec,
+  ConnectorStatus,
   HealthResponse,
   NexusSettings,
   ScheduledTaskRecord,
@@ -30,6 +32,8 @@ export function App() {
   const [workflows, setWorkflows] = useState<WorkflowRecord[]>([]);
   const [schedules, setSchedules] = useState<ScheduledTaskRecord[]>([]);
   const [capabilities, setCapabilities] = useState<CapabilitySpec[]>([]);
+  const [connectors, setConnectors] = useState<ConnectorStatus[]>([]);
+  const [aiUsage, setAiUsage] = useState<AIUsageRecord[]>([]);
   const [settings, setSettings] = useState<NexusSettings | null>(null);
   const [initialInstruction, setInitialInstruction] = useState("");
   const [heroInput, setHeroInput] = useState("");
@@ -38,13 +42,15 @@ export function App() {
 
   const refreshAll = useCallback(async () => {
     try {
-      const [h, t, a, w, sch, c, s] = await Promise.all([
+      const [h, t, a, w, sch, c, conn, usage, s] = await Promise.all([
         api.health(),
         api.tasks(),
         api.approvals(),
         api.workflows(),
         api.schedules(),
         api.capabilities(),
+        api.connectors(),
+        api.aiUsage(),
         api.settings(),
       ]);
       setHealth(h);
@@ -53,6 +59,8 @@ export function App() {
       setWorkflows(w.workflows);
       setSchedules(sch.schedules);
       setCapabilities(c.capabilities);
+      setConnectors(conn.connectors);
+      setAiUsage(usage.records);
       setSettings(s);
       setError(null);
     } catch (err) {
@@ -444,17 +452,89 @@ export function App() {
                   {health?.ollama.available ? "Connected" : "Offline"}
                 </span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {capabilities.map((cap) => (
-                  <div key={cap.id} className="nexus-card nexus-card-interactive p-5 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-ink-muted">{cap.id}</span>
-                      <RiskBadge level={cap.risk_level} />
-                    </div>
-                    <h3 className="text-xl font-semibold text-ink">{cap.name}</h3>
-                    <p className="text-[13px] text-ink-muted">{cap.description}</p>
+
+              {connectors.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold text-ink">External Connectors</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {connectors.map((conn) => (
+                      <div key={conn.id} className="nexus-card p-5 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="nexus-tag uppercase">{conn.category}</span>
+                          <span
+                            className={`text-xs px-2.5 py-0.5 rounded-full border ${
+                              conn.connected
+                                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                : "bg-stone-100 text-stone-600 border-stone-200"
+                            }`}
+                          >
+                            {conn.connected ? "Connected" : conn.requires_auth ? "Token Optional" : "Ready"}
+                          </span>
+                        </div>
+                        <h4 className="text-lg font-semibold text-ink">{conn.name}</h4>
+                        <p className="font-mono text-[11px] text-ink-muted">
+                          {conn.capabilities.join(", ")}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+              )}
+
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold text-ink">Registered Capabilities ({capabilities.length})</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {capabilities.map((cap) => (
+                    <div key={cap.id} className="nexus-card nexus-card-interactive p-5 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs text-ink-muted">{cap.id}</span>
+                        <RiskBadge level={cap.risk_level} />
+                      </div>
+                      <h4 className="text-xl font-semibold text-ink">{cap.name}</h4>
+                      <p className="text-[13px] text-ink-muted">{cap.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold text-ink">AI Gateway Usage Telemetry</h3>
+                {aiUsage.length === 0 ? (
+                  <div className="nexus-card p-6 text-sm text-ink-muted">
+                    No model calls recorded yet.
+                  </div>
+                ) : (
+                  <div className="nexus-card overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-line text-ink-muted uppercase font-mono">
+                        <tr>
+                          <th className="px-4 py-2.5">Provider</th>
+                          <th className="px-4 py-2.5">Model</th>
+                          <th className="px-4 py-2.5">Purpose</th>
+                          <th className="px-4 py-2.5">Tokens</th>
+                          <th className="px-4 py-2.5">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {aiUsage.slice(0, 15).map((u) => (
+                          <tr key={u.id}>
+                            <td className="px-4 py-2 font-mono">{u.provider}</td>
+                            <td className="px-4 py-2 font-mono">{u.model}</td>
+                            <td className="px-4 py-2">{u.purpose}</td>
+                            <td className="px-4 py-2 font-mono tabular-nums">
+                              {u.prompt_tokens + u.completion_tokens}
+                            </td>
+                            <td className="px-4 py-2">
+                              <span className={u.succeeded ? "text-success" : "text-danger"}>
+                                {u.succeeded ? "OK" : "Error"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           ) : view === "history" ? (

@@ -47,6 +47,28 @@ export interface CapabilitySpec {
   category: string;
 }
 
+export interface ConnectorStatus {
+  id: string;
+  name: string;
+  category: string;
+  connected: boolean;
+  requires_auth: boolean;
+  capabilities: string[];
+  details: Record<string, unknown>;
+}
+
+export interface AIUsageRecord {
+  id: string;
+  provider: string;
+  model: string;
+  purpose: string;
+  succeeded: boolean;
+  local_only: boolean;
+  prompt_tokens: number;
+  completion_tokens: number;
+  created_at: string | null;
+}
+
 export interface TaskStep {
   id: string;
   step_index: number;

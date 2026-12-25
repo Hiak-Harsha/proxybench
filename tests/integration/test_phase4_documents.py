@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import fitz
+import pymupdf
 from fastapi.testclient import TestClient
 from nexus_api.core.config import Settings
 from nexus_api.core.enums import TaskStatus
@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 
 
 def _make_pdf_with_table(path: Path) -> None:
-    doc = fitz.open()
+    doc = pymupdf.open()
     doc.set_metadata({"title": "Q4 Budget Summary", "author": "NEXUS QA"})
     page = doc.new_page()
     page.insert_text((50, 50), "Quarterly Budget Report 2026\nAll figures in USD.", fontsize=12)

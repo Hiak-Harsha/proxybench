@@ -34,6 +34,7 @@ class UpdateWorkflowRequest(BaseModel):
 class RunWorkflowRequest(BaseModel):
     root_path: str = Field(min_length=1, max_length=500)
     auto_approve_l2: bool = False
+    parameters: dict[str, str] = Field(default_factory=dict)
 
 
 class UpdateSettingsRequest(BaseModel):

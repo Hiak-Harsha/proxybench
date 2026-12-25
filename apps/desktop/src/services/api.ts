@@ -1,6 +1,8 @@
 import type {
+  AIUsageRecord,
   ApprovalRequest,
   CapabilitySpec,
+  ConnectorStatus,
   HealthResponse,
   NexusSettings,
   ScheduledTaskRecord,
@@ -35,6 +37,10 @@ export const api = {
   health: () => request<HealthResponse>("/api/v1/health"),
   capabilities: () =>
     request<{ capabilities: CapabilitySpec[] }>("/api/v1/capabilities"),
+  connectors: () =>
+    request<{ connectors: ConnectorStatus[] }>("/api/v1/connectors"),
+  aiUsage: () =>
+    request<{ records: AIUsageRecord[] }>("/api/v1/ai/usage"),
   settings: () => request<NexusSettings>("/api/v1/settings"),
   updateSettings: (payload: Partial<NexusSettings>) =>
     request<NexusSettings>("/api/v1/settings", {
@@ -108,9 +114,15 @@ export const api = {
     request<{ deleted: boolean }>(`/api/v1/workflows/${workflowId}`, {
       method: "DELETE",
     }),
+  cloneWorkflow: (workflowId: string) =>
+    request<WorkflowRecord>(`/api/v1/workflows/${workflowId}/clone`, {
+      method: "POST",
+    }),
+  exportWorkflow: (workflowId: string) =>
+    request<Record<string, unknown>>(`/api/v1/workflows/${workflowId}/export`),
   runWorkflow: (
     workflowId: string,
-    payload: { root_path: string; auto_approve_l2?: boolean }
+    payload: { root_path: string; auto_approve_l2?: boolean; parameters?: Record<string, string> }
   ) =>
     request<TaskRecord>(`/api/v1/workflows/${workflowId}/run`, {
       method: "POST",
@@ -151,4 +163,14 @@ export const api = {
     request<{ deleted: boolean }>(`/api/v1/schedules/${id}`, { method: "DELETE" }),
   auditExportUrl: () => `${BASE_URL}/api/v1/audit/export`,
   credentials: () => request<{ backend: string; references: string[] }>("/api/v1/security/credentials"),
+  storeCredential: (payload: { ref_name: string; secret_value: string }) =>
+    request<{ stored: boolean; ref_name: string; backend: string }>("/api/v1/security/credentials", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteCredential: (refName: string) =>
+    request<{ deleted: boolean; ref_name: string }>(
+      `/api/v1/security/credentials/${encodeURIComponent(refName)}`,
+      { method: "DELETE" }
+    ),
 };

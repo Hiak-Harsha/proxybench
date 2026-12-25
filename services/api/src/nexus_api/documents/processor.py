@@ -34,7 +34,29 @@ class DocumentExtraction:
 
 
 def _ocr_available() -> bool:
-    return shutil.which("tesseract") is not None
+    if shutil.which("tesseract") is None:
+        return False
+    try:
+        import importlib.util
+
+        return importlib.util.find_spec("pytesseract") is not None and importlib.util.find_spec("PIL") is not None
+    except Exception:
+        return False
+
+
+def _run_ocr_on_page(page: Any) -> str:
+    """Optional Tesseract OCR fallback for scanned PDF pages. Returns empty string if unavailable."""
+    try:
+        import io
+
+        import pytesseract
+        from PIL import Image
+
+        pix = page.get_pixmap(dpi=200)
+        img = Image.open(io.BytesIO(pix.tobytes("png")))
+        return (pytesseract.image_to_string(img) or "").strip()
+    except Exception:
+        return ""
 
 
 def extract_pdf(path: Path, *, extract_tables: bool = True, max_excerpt_chars: int = 2000) -> DocumentExtraction:
@@ -48,14 +70,14 @@ def extract_pdf(path: Path, *, extract_tables: bool = True, max_excerpt_chars: i
         )
 
     try:
-        import fitz  # PyMuPDF
+        import pymupdf
     except ImportError as exc:
-        raise RuntimeError("PyMuPDF (fitz) is not installed. Run scripts/setup.ps1.") from exc
+        raise RuntimeError("PyMuPDF is not installed. Run scripts/setup.ps1.") from exc
 
     ocr_ready = _ocr_available()
 
     try:
-        doc = fitz.open(str(path))
+        doc = pymupdf.open(str(path))
     except Exception as exc:
         return DocumentExtraction(
             path=str(path),
@@ -91,6 +113,12 @@ def extract_pdf(path: Path, *, extract_tables: bool = True, max_excerpt_chars: i
         for page_idx in range(len(doc)):
             page = doc[page_idx]
             text = (page.get_text("text") or "").strip()
+            used_ocr = False
+            if len(text) < 25 and ocr_ready:
+                ocr_text = _run_ocr_on_page(page)
+                if ocr_text:
+                    text = ocr_text
+                    used_ocr = True
             char_len = len(text)
             total_chars += char_len
             if text:
@@ -130,6 +158,7 @@ def extract_pdf(path: Path, *, extract_tables: bool = True, max_excerpt_chars: i
                     "page_number": page_idx + 1,
                     "char_count": char_len,
                     "table_count": page_table_count,
+                    "used_ocr": used_ocr,
                     "excerpt": text[:400],
                 }
             )

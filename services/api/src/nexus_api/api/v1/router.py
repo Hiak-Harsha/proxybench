@@ -754,6 +754,13 @@ def run_workflow(workflow_id: str, payload: RunWorkflowRequest, request: Request
             raise HTTPException(status_code=400, detail="Workflow is disabled.")
         instruction = wf.instruction_template
 
+    substitutions = {"root_path": payload.root_path}
+    for key, value in payload.parameters.items():
+        if key and isinstance(value, str) and len(key) <= 64 and len(value) <= 500:
+            substitutions[key] = value
+    for key, value in substitutions.items():
+        instruction = instruction.replace("{{" + key + "}}", value)
+
     req_model = CreateTaskRequest(
         instruction=instruction,
         root_path=payload.root_path,
