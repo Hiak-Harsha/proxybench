@@ -15,6 +15,7 @@ from nexus_api.automation.browser.capabilities import (
     BrowserInspectPageCapability,
 )
 from nexus_api.automation.desktop.capabilities import (
+    DesktopConfirmSaveDialogCapability,
     DesktopInspectWindowCapability,
     DesktopInvokeControlCapability,
     DesktopListWindowsCapability,
@@ -68,10 +69,11 @@ def build_registry() -> CapabilityRegistry:
     registry.register(BrowserInspectPageCapability())
     registry.register(BrowserDownloadFilesCapability())
     registry.register(BrowserFillFormDraftCapability())
-    # Desktop Windows UIA (Phase 9)
+    # Desktop Windows UIA / Win32 (Phase 9)
     registry.register(DesktopListWindowsCapability())
     registry.register(DesktopInspectWindowCapability())
     registry.register(DesktopInvokeControlCapability())
+    registry.register(DesktopConfirmSaveDialogCapability())
     # Universal Primitives (work for ANY task, website, API, file, or command)
     registry.register(ReadTextFileCapability())
     registry.register(WriteTextFileCapability())
