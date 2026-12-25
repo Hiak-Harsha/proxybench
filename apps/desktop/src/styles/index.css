@@ -1,0 +1,211 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Inspired directly by Hiak-Harsha.github.io portfolio design system */
+  --nexus-canvas: #f5f4f0;
+  --nexus-surface: #ffffff;
+  --nexus-elevated: #faf8f4;
+  --nexus-hover: #f0ede6;
+  --nexus-border: #e4e0d8;
+  --nexus-border-soft: #edeae3;
+  --nexus-ink: #1c1b19;
+  --nexus-ink-2: #5c5953;
+  --nexus-ink-3: #78736a;
+  --nexus-accent: #2f4f4f;
+  --nexus-accent-soft: rgba(47, 79, 79, 0.08);
+  --nexus-green: #15803d;
+  --nexus-green-soft: rgba(21, 128, 61, 0.09);
+  --nexus-amber: #b45309;
+  --nexus-amber-soft: rgba(180, 83, 9, 0.09);
+  --nexus-red: #c8372d;
+  --nexus-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--nexus-canvas);
+    color: var(--nexus-ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Newsreader", Georgia, serif;
+    letter-spacing: -0.025em;
+  }
+}
+
+.nexus-top-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 100;
+  background: linear-gradient(90deg, var(--nexus-ink) 0%, var(--nexus-accent) 55%, var(--nexus-green) 100%);
+  pointer-events: none;
+}
+
+.nexus-hero {
+  position: relative;
+  border-radius: 26px;
+  background:
+    linear-gradient(rgba(28, 27, 25, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 27, 25, 0.026) 1px, transparent 1px),
+    var(--nexus-surface);
+  background-size: 36px 36px, 36px 36px, auto;
+  border: 1px solid var(--nexus-border);
+  box-shadow: 0 2px 6px rgba(28, 27, 25, 0.03), 0 24px 60px rgba(28, 27, 25, 0.06);
+  overflow: hidden;
+  isolation: isolate;
+  animation: heroEnter 0.65s var(--nexus-ease) both;
+}
+
+.nexus-orb {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.nexus-orb-a {
+  top: -120px;
+  right: -80px;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(47, 79, 79, 0.14) 0%, rgba(21, 128, 61, 0.05) 45%, transparent 72%);
+  animation: orbDrift 14s ease-in-out infinite alternate;
+}
+
+.nexus-orb-b {
+  bottom: -140px;
+  left: -90px;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(21, 128, 61, 0.09) 0%, transparent 70%);
+  animation: orbDrift 18s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes orbDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-24px, 18px, 0) scale(1.08); }
+}
+
+@keyframes heroEnter {
+  from { opacity: 0; transform: translateY(14px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.45); }
+  70% { box-shadow: 0 0 0 7px rgba(21, 128, 61, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0); }
+}
+
+@keyframes shimmerSweep {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.nexus-pill-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--nexus-green-soft) 0%, rgba(21, 128, 61, 0.17) 50%, var(--nexus-green-soft) 100%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 3.8s ease-in-out infinite;
+  border: 1px solid rgba(21, 128, 61, 0.25);
+  color: var(--nexus-green);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nexus-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--nexus-green);
+  animation: livePulse 2.2s ease-out infinite;
+}
+
+.nexus-snapshot {
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--nexus-border);
+  box-shadow: 0 8px 28px rgba(28, 27, 25, 0.05);
+}
+
+.nexus-snap-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--nexus-elevated);
+  border: 1px solid var(--nexus-border-soft);
+}
+
+.nexus-card {
+  background-color: var(--nexus-surface);
+  border: 1px solid var(--nexus-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(28, 27, 25, 0.03);
+  transition: transform 0.2s var(--nexus-ease), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nexus-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--nexus-accent);
+  box-shadow: 0 14px 34px rgba(28, 27, 25, 0.07);
+}
+
+.nexus-pill-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--nexus-ink-2);
+  background: var(--nexus-surface);
+  border: 1px solid var(--nexus-border);
+  transition: all 0.16s var(--nexus-ease);
+}
+
+.nexus-pill-btn:hover,
+.nexus-pill-btn-active {
+  background: var(--nexus-accent);
+  border-color: var(--nexus-accent);
+  color: #ffffff;
+}
+
+.nexus-tag {
+  font-size: 0.71rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--nexus-accent-soft);
+  color: var(--nexus-accent);
+  border: 1px solid rgba(47, 79, 79, 0.16);
+}
+
+.nexus-input {
+  background-color: var(--nexus-surface);
+  border: 1px solid var(--nexus-border);
+  border-radius: 12px;
+  color: var(--nexus-ink);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.nexus-input:focus {
+  outline: none;
+  border-color: var(--nexus-accent);
+  box-shadow: 0 0 0 3px var(--nexus-accent-soft);
+}
