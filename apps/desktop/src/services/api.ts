@@ -56,6 +56,16 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  createAutonomousTask: (payload: {
+    goal: string;
+    root_path?: string;
+    auto_approve_l2?: boolean;
+    max_steps?: number;
+  }) =>
+    request<TaskRecord>("/api/v1/tasks/autonomous", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   executeTask: (taskId: string) =>
     request<TaskRecord>(`/api/v1/tasks/${taskId}/execute`, { method: "POST" }),
   cancelTask: (taskId: string) =>

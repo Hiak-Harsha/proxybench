@@ -3,7 +3,7 @@ import { ArrowRight, FileText, FolderSearch, Globe, Play, ShieldAlert, Sparkles 
 import { api } from "../../services/api";
 import type { NexusSettings, TaskRecord } from "../../types";
 
-type ModeTab = "general" | "documents" | "browser";
+type ModeTab = "autonomous" | "general" | "documents" | "browser";
 
 export function CommandCenterView({
   settings,
@@ -16,9 +16,10 @@ export function CommandCenterView({
   onTaskCreated: (task: TaskRecord) => void;
   onOpenSettings: () => void;
 }) {
-  const [mode, setMode] = useState<ModeTab>("general");
+  const [mode, setMode] = useState<ModeTab>("autonomous");
+  const [maxSteps, setMaxSteps] = useState(8);
   const [instruction, setInstruction] = useState(
-    initialInstruction || "Organize all PDFs by subject"
+    initialInstruction || "List open desktop windows and inspect what's running"
   );
   const [browserUrl, setBrowserUrl] = useState("https://example.com");
   const [browserAction, setBrowserAction] = useState<"inspect" | "download">("inspect");
@@ -75,12 +76,20 @@ export function CommandCenterView({
     setError(null);
     setSubmitting(true);
     try {
-      const task = await api.createTask({
-        instruction: finalInstruction,
-        root_path: effectiveRoot.trim() || "browser-session",
-        auto_approve_l2: autoApproveL2,
-        use_llm: useLlm,
-      });
+      const task =
+        mode === "autonomous"
+          ? await api.createAutonomousTask({
+              goal: finalInstruction,
+              root_path: effectiveRoot.trim(),
+              auto_approve_l2: autoApproveL2,
+              max_steps: maxSteps,
+            })
+          : await api.createTask({
+              instruction: finalInstruction,
+              root_path: effectiveRoot.trim() || "browser-session",
+              auto_approve_l2: autoApproveL2,
+              use_llm: useLlm,
+            });
       onTaskCreated(task);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to submit task.");
@@ -121,12 +130,13 @@ export function CommandCenterView({
         </div>
       )}
 
-      <div className="inline-flex p-1 rounded-xl bg-surface-muted border border-line gap-1">
+      <div className="inline-flex flex-wrap p-1 rounded-xl bg-surface-muted border border-line gap-1">
         {(
           [
-            { id: "general", label: "Natural Language", icon: Sparkles },
-            { id: "documents", label: "Documents & PDFs", icon: FileText },
-            { id: "browser", label: "Browser Automation", icon: Globe },
+            { id: "autonomous", label: "Autonomous Agent Loop", icon: Sparkles },
+            { id: "general", label: "Direct Plan", icon: Play },
+            { id: "documents", label: "Documents", icon: FileText },
+            { id: "browser", label: "Browser", icon: Globe },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -259,6 +269,19 @@ export function CommandCenterView({
             />
             <span>Auto-approve L2 actions within approved root</span>
           </label>
+          {mode === "autonomous" && (
+            <label className="inline-flex items-center gap-2">
+              <span>Max steps:</span>
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={maxSteps}
+                onChange={(e) => setMaxSteps(Number(e.target.value) || 8)}
+                className="w-16 nexus-input px-2 py-1 text-xs font-mono"
+              />
+            </label>
+          )}
           {mode === "general" && (
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input

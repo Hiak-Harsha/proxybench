@@ -70,3 +70,10 @@ class CreateScheduleRequest(BaseModel):
 class UpdateScheduleRequest(BaseModel):
     enabled: bool | None = None
     interval_minutes: int | None = Field(default=None, ge=1, le=10080)
+
+
+class AutonomousTaskRequest(BaseModel):
+    goal: str = Field(min_length=3, max_length=2000)
+    root_path: str = Field(default="", max_length=500)
+    auto_approve_l2: bool = False
+    max_steps: int = Field(default=8, ge=1, le=12)

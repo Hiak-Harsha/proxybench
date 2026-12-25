@@ -26,6 +26,13 @@ from nexus_api.automation.files.capabilities import (
     FindDuplicatesCapability,
     OrganizeMoveCapability,
 )
+from nexus_api.automation.universal.capabilities import (
+    BrowserRunStepsCapability,
+    HttpRequestCapability,
+    ReadTextFileCapability,
+    RunCommandCapability,
+    WriteTextFileCapability,
+)
 from nexus_api.capabilities.base import CapabilityRegistry
 from nexus_api.core.config import Settings, get_settings
 from nexus_api.core.logging import configure_logging, get_logger
@@ -36,6 +43,7 @@ from nexus_api.documents.capabilities import (
 from nexus_api.execution.coordinator import ExecutionCoordinator
 from nexus_api.intelligence.gateway import ModelGateway
 from nexus_api.intelligence.providers.ollama import OllamaProvider
+from nexus_api.orchestration.agent_loop import AutonomousAgentLoop
 from nexus_api.persistence.db import Database
 from nexus_api.planning.planner import TaskPlanner
 from nexus_api.policies.engine import PolicyEngine
@@ -64,6 +72,12 @@ def build_registry() -> CapabilityRegistry:
     registry.register(DesktopListWindowsCapability())
     registry.register(DesktopInspectWindowCapability())
     registry.register(DesktopInvokeControlCapability())
+    # Universal Primitives (work for ANY task, website, API, file, or command)
+    registry.register(ReadTextFileCapability())
+    registry.register(WriteTextFileCapability())
+    registry.register(HttpRequestCapability())
+    registry.register(RunCommandCapability())
+    registry.register(BrowserRunStepsCapability())
     return registry
 
 
@@ -84,6 +98,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db=db,
         registry=registry,
         planner=planner,
+        policy=policy,
+        artifacts_dir=cfg.artifacts_dir,
+    )
+    agent_loop = AutonomousAgentLoop(
+        db=db,
+        registry=registry,
+        gateway=gateway,
         policy=policy,
         artifacts_dir=cfg.artifacts_dir,
     )
@@ -112,6 +133,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.planner = planner
     app.state.policy = policy
     app.state.coordinator = coordinator
+    app.state.agent_loop = agent_loop
     app.state.scheduler = scheduler
 
     app.add_middleware(

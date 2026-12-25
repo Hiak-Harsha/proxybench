@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from nexus_api.api.v1.schemas import (
     ApprovalDecisionRequest,
+    AutonomousTaskRequest,
     CreateScheduleRequest,
     CreateTaskRequest,
     FilePreviewRequest,
@@ -431,6 +432,26 @@ def create_task(payload: CreateTaskRequest, request: Request) -> dict[str, Any]:
         task = session.get(Task, task_id)
         if task is None:
             raise HTTPException(status_code=500, detail="Task disappeared after creation.")
+        return _serialize_task(task, include_details=True)
+
+
+@router.post("/tasks/autonomous")
+def create_autonomous_task(payload: AutonomousTaskRequest, request: Request) -> dict[str, Any]:
+    eff = _get_effective_settings(request)
+    roots = [Path(r) for r in eff["approved_roots"]]
+    task_id = request.app.state.agent_loop.run(
+        goal=payload.goal,
+        root_path=payload.root_path or (eff["approved_roots"][0] if eff["approved_roots"] else ""),
+        approved_roots=roots,
+        allow_cloud_ai=eff["allow_cloud_ai"],
+        ollama_model=eff["ollama_model"],
+        auto_approve_l2=payload.auto_approve_l2,
+        max_steps=payload.max_steps,
+    )
+    with request.app.state.db.session() as session:
+        task = session.get(Task, task_id)
+        if task is None:
+            raise HTTPException(status_code=500, detail="Autonomous task disappeared after execution.")
         return _serialize_task(task, include_details=True)
 
 
